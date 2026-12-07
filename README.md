@@ -57,6 +57,8 @@ kamil-factory/
 │   ├── backend/            pytest + pytest-django
 │   ├── frontend/           Vitest + Testing Library
 │   └── e2e/                Playwright (prawdziwa przeglądarka, oba serwery)
+├── docs/                   dokumentacja techniczna (architektura, konwencje, testy, decyzje, roadmapa)
+├── AGENTS.md               instrukcje dla agentów AI (CLAUDE.md wskazuje na ten plik)
 ├── docker-compose.yml
 ├── Makefile                skróty do najczęstszych poleceń
 ├── pytest.ini
