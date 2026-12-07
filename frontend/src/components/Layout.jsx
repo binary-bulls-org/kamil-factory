@@ -49,7 +49,8 @@ export function Brand() {
 
 export default function Layout() {
   const { t } = useI18n();
-  const { user, signOut } = useAuth();
+  const { user, config, signOut } = useAuth();
+  const noLogin = Boolean(config?.no_login);
   const links = [
     { to: "/", label: t("nav.home"), end: true },
     { to: "/brew", label: t("nav.brew") },
@@ -74,7 +75,12 @@ export default function Layout() {
           <div className="topbar__tools">
             <LanguageSwitch />
             <ThemeToggle />
-            {user && (
+            {noLogin && (
+              <span className="dev-badge" title={t("header.devModeHint")}>
+                {t("header.devMode")}
+              </span>
+            )}
+            {user && !noLogin && (
               <div className="user-chip" title={user.email}>
                 {user.avatar_url ? (
                   <img src={user.avatar_url} alt="" referrerPolicy="no-referrer" />

@@ -10,6 +10,7 @@ Interfejs po polsku i angielsku, jasny i ciemny motyw, logowanie kontem Google, 
 ## Spis treści
 
 1. [Funkcje](#funkcje)
+1. [Najszybciej: tryb deweloperski bez logowania](#najszybciej-tryb-deweloperski-bez-logowania)
 2. [Struktura repozytorium](#struktura-repozytorium)
 3. [Szybki start — Docker](#szybki-start--docker)
 4. [Uruchomienie lokalne (bez Dockera)](#uruchomienie-lokalne-bez-dockera)
@@ -19,6 +20,23 @@ Interfejs po polsku i angielsku, jasny i ciemny motyw, logowanie kontem Google, 
 8. [API](#api)
 
 ---
+
+## Najszybciej: tryb deweloperski bez logowania
+
+Nie masz jeszcze skonfigurowanego logowania Google? Uruchom aplikację **bez żadnego logowania**:
+
+```bash
+make install   # tylko za pierwszym razem
+make dev       # backend + frontend w jednym terminalu, Ctrl+C zatrzymuje oba
+```
+
+Otwórz **http://localhost:5173**, a aplikacja od razu otworzy się na lokalnym koncie deweloperskim
+(`developer@localhost`). W nagłówku widać znaczek „Tryb deweloperski”. Dane zostają w `backend/data/db.sqlite3`.
+
+W Dockerze ustaw w `.env` `DEV_NO_LOGIN=1` i uruchom `docker compose up --build -d`.
+
+> Tryb włącza zmienna `DEV_NO_LOGIN=1`: każdy, kto otworzy stronę, jest automatycznie zalogowany na to samo konto.
+> **Tylko do pracy na własnym komputerze, nigdy na publicznym serwerze.**
 
 ## Funkcje
 
@@ -78,9 +96,10 @@ docker compose up --build -d
 Aplikacja działa pod **http://localhost:8080** (inny port: `CZARKA_PORT=9000 docker compose up -d`).
 Baza SQLite jest zapisywana w wolumenie `czarka-data`, więc dane przetrwają restart kontenerów.
 
-> Chcesz tylko obejrzeć aplikację, bez konfigurowania Google? Ustaw w `.env` `DEV_LOGIN_ENABLED=1`.
-> Na ekranie logowania pojawi się formularz „Logowanie deweloperskie” (sam e-mail, bez hasła).
-> **Nie włączaj tego na publicznym serwerze.**
+> Chcesz tylko obejrzeć aplikację, bez konfigurowania Google? Ustaw w `.env` `DEV_NO_LOGIN=1`
+> (zero logowania, jedno lokalne konto) albo `DEV_LOGIN_ENABLED=1` (formularz „Logowanie deweloperskie”,
+> gdzie podajesz sam e-mail, więc możesz mieć kilka kont testowych).
+> **Nie włączaj żadnej z tych opcji na publicznym serwerze.**
 
 Zatrzymanie: `docker compose down`. Usunięcie także danych: `docker compose down -v`.
 
@@ -94,7 +113,9 @@ Wymagania: **Python 3.12+** i **Node.js 20+**.
 make install          # tworzy .venv, instaluje zależności Pythona i npm
 ```
 
-Potem w dwóch terminalach:
+Najprościej, **bez logowania**: `make dev` (patrz [wyżej](#najszybciej-tryb-deweloperski-bez-logowania)).
+
+Albo w dwóch terminalach, z ekranem logowania:
 
 ```bash
 make backend          # Django na http://127.0.0.1:8000 (logowanie deweloperskie włączone)
@@ -159,11 +180,11 @@ Wszystkie testy są w katalogu [`tests/`](tests/), podzielone na trzy poziomy:
 
 `make test` uruchamia testy backendu i frontendu.
 
-**Backend** (78 testów, ~96% pokrycia): modele i walidacja, API herbat i sesji (CRUD, filtry,
+**Backend** (84 testy, ~96% pokrycia): modele i walidacja, API herbat i sesji (CRUD, filtry,
 zagnieżdżone zaparzenia), izolacja danych między użytkownikami, logowanie Google (z zamockowaną weryfikacją tokenu),
 logowanie deweloperskie, CSRF, panel admina. Pokrycie: `.venv/bin/pytest --cov=backend`.
 
-**Frontend** (112 testów): stan timera, presety parzenia, formatowanie, klient API, słowniki
+**Frontend** (113 testów): stan timera, presety parzenia, formatowanie, klient API, słowniki
 (identyczne klucze pl/en, odmiana liczebników, każdy klucz użyty w kodzie istnieje), komponenty
 oraz całe ekrany, łącznie z pełnym przebiegiem parzenia z działającym timerem.
 
@@ -188,6 +209,8 @@ Jeśli Playwright nie obsługuje Twojego systemu (np. Ubuntu 20.04), użyj zains
 | `DJANGO_SECRET_KEY` | klucz deweloperski | **Wymagany**, gdy `DJANGO_DEBUG=0`. |
 | `DJANGO_DEBUG` | `1` (lokalnie), `0` (Docker) | Tryb debugowania Django. |
 | `DEV_LOGIN_ENABLED` | `0` | Logowanie samym e-mailem, do pracy lokalnej i testów. |
+| `DEV_NO_LOGIN` | `0` | Tryb bez logowania: każdy odwiedzający jest automatycznie zalogowany na lokalne konto deweloperskie. |
+| `DEV_NO_LOGIN_EMAIL` | `developer@localhost` | E-mail konta używanego w trybie bez logowania. |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,backend` | Dozwolone nazwy hostów. |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | adresy localhost:5173 i :8080 | Zaufane źródła dla żądań POST. |
 | `DJANGO_SECURE_COOKIES` | `0` | Ustaw `1` za HTTPS. |

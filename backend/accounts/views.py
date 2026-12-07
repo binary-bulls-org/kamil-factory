@@ -27,6 +27,7 @@ class AuthConfigView(APIView):
             {
                 "google_client_id": settings.GOOGLE_CLIENT_ID,
                 "dev_login_enabled": settings.DEV_LOGIN_ENABLED,
+                "no_login": settings.DEV_NO_LOGIN,
                 "user": UserSerializer(user).data if user else None,
             }
         )

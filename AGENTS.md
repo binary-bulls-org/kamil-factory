@@ -28,6 +28,7 @@ Run everything from the repository root.
 
 ```bash
 make install            # .venv (Python) + npm install for frontend and tests/e2e
+make dev                # backend + frontend, NO sign-in (DEV_NO_LOGIN=1) → localhost:5173
 make backend            # Django on 127.0.0.1:8000, DEV_LOGIN_ENABLED=1
 make frontend           # Vite on localhost:5173, proxies /api to :8000
 make test               # backend + frontend tests (must stay green)
@@ -69,7 +70,8 @@ npm --prefix frontend test -- -t "replays"    # filter by test name
 4. **Tests go in `tests/`**, and every behaviour change comes with tests. `make test` and the frontend build must pass
    before you call work done. Run `make test-e2e` when you touch the brew flow, auth, routing or the API contract.
 5. **Do not weaken auth.** Login/logout views are `csrf_protect`ed; Google tokens are verified server-side
-   (`accounts/google.py`). Developer login stays behind `DEV_LOGIN_ENABLED` and must never default to on.
+   (`accounts/google.py`). The developer shortcuts — `DEV_LOGIN_ENABLED` (e-mail-only login) and `DEV_NO_LOGIN`
+   (everyone auto-signed-in as one local account) — must stay opt-in and never default to on.
 6. **No new heavy dependencies** (UI kits, CSS frameworks, state libraries, date libraries) without the user's approval.
 7. **Commits:** short imperative subject, body explaining what and why. **Do not add `Co-Authored-By` or any AI
    attribution trailers** — commits are authored by the repository owner. Commit/push only when asked.
@@ -86,7 +88,8 @@ npm --prefix frontend test -- -t "replays"    # filter by test name
 
 ```
 backend/config/settings.py      env-driven settings (see README "Zmienne środowiskowe")
-backend/accounts/               custom User (google_sub, avatar_url), Google + dev login views
+backend/accounts/               custom User (google_sub, avatar_url), Google + dev login views,
+                                middleware.py: DEV_NO_LOGIN auto sign-in
 backend/brewing/models.py       Tea, BrewSession, Infusion, enums, FLAVOR_TAGS
 backend/brewing/serializers.py  nested infusions (replaced wholesale on write), validation
 backend/brewing/views.py        ModelViewSets, owner scoping, query filters

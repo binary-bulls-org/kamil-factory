@@ -29,6 +29,7 @@ def test_config_is_public_and_sets_csrf_cookie(anon_client, settings):
     assert response.json() == {
         "google_client_id": "client-id.apps.googleusercontent.com",
         "dev_login_enabled": False,
+        "no_login": False,
         "user": None,
     }
     assert "csrftoken" in response.cookies

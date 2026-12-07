@@ -21,6 +21,8 @@ prove it, plus a page-level test for UI flows. Run e2e when touching auth, routi
   `/api/auth/config/` first to get the cookie (see `test_auth.py`).
 - Google is never called: patch `accounts.views.verify_credential` (view tests) or
   `accounts.google.id_token.verify_oauth2_token` (verification tests).
+- No-login mode tests (`test_no_login.py`) set `settings.DEV_NO_LOGIN = True` **before** creating the client — the
+  middleware is wired when a client's handler loads middleware, so flipping the flag later has no effect.
 - Every endpoint needs an **isolation test**: another user's object → 404 and unchanged.
 - Coverage: `.venv/bin/pytest --cov=backend` (currently ~96%).
 

@@ -4,10 +4,11 @@ PYTHON ?= python3
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install backend frontend test test-backend test-frontend test-e2e docker-up docker-down
+.PHONY: help install dev backend frontend test test-backend test-frontend test-e2e docker-up docker-down
 
 help:
 	@echo "make install        - create .venv, install Python and Node dependencies"
+	@echo "make dev            - backend + frontend, no sign-in at all: http://localhost:5173"
 	@echo "make backend        - run Django on http://127.0.0.1:8000 (dev login on)"
 	@echo "make frontend       - run Vite on http://localhost:5173"
 	@echo "make test           - backend + frontend tests"
@@ -20,6 +21,12 @@ install:
 	$(PY) -m pip install -r backend/requirements-dev.txt
 	npm --prefix frontend install
 	npm --prefix tests/e2e install
+
+# Development mode without sign-in: both servers in one terminal, Ctrl+C stops both.
+dev:
+	@trap 'kill 0' INT TERM EXIT; \
+	DEV_NO_LOGIN=1 $(MAKE) --no-print-directory backend & \
+	$(MAKE) --no-print-directory frontend
 
 backend:
 	cd backend && DEV_LOGIN_ENABLED=$${DEV_LOGIN_ENABLED:-1} ../$(PY) manage.py migrate && \

@@ -20,8 +20,10 @@ The client ID is served by `/api/auth/config/` so the frontend build is environm
 
 ## 4. Developer login behind a flag
 
-`DEV_LOGIN_ENABLED` enables passwordless e-mail login for local work and e2e tests. Off by default; documented as unsafe for
-public deployments.
+`DEV_LOGIN_ENABLED` enables passwordless e-mail login for local work and e2e tests (several test accounts possible).
+`DEV_NO_LOGIN` goes further for people without a Google Client ID: no login screen at all, everyone is one local account —
+implemented as a middleware that creates a normal session, so the rest of the stack is unchanged.
+Both are off by default and documented as unsafe for public deployments.
 
 ## 5. SQLite
 

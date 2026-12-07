@@ -117,6 +117,18 @@ describe("App", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Enter" })).toBeInTheDocument());
   });
 
+  it("opens straight into the app in no-login developer mode", async () => {
+    mockApi({
+      "GET /api/auth/config/": { google_client_id: "", dev_login_enabled: false, no_login: true, user: USER },
+      "GET /api/teas/": TEAS,
+      "GET /api/sessions/": [],
+    });
+    renderApp("/", "pl");
+    expect(await screen.findByRole("heading", { name: "Co dziś parzymy?" })).toBeInTheDocument();
+    expect(screen.getByText("Tryb deweloperski")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Wyloguj" })).not.toBeInTheDocument();
+  });
+
   it("shows a not-found page", async () => {
     mockApi({});
     renderApp("/nowhere");

@@ -42,6 +42,11 @@ GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 # and for end-to-end tests. Never enable it on a public deployment.
 DEV_LOGIN_ENABLED = env_bool("DEV_LOGIN_ENABLED", default=False)
 
+# Development mode without any sign-in: every visitor is automatically signed in
+# as one local developer account. Never enable it on a public deployment.
+DEV_NO_LOGIN = env_bool("DEV_NO_LOGIN", default=False)
+DEV_NO_LOGIN_EMAIL = os.environ.get("DEV_NO_LOGIN_EMAIL", "developer@localhost")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -61,6 +66,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.DevNoLoginMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

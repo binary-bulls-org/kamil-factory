@@ -66,7 +66,7 @@ The frontend mirrors them in `frontend/src/lib/constants.js`.
 ### Authentication flow
 
 ```
-GET  /api/auth/config/      → {google_client_id, dev_login_enabled, user|null}; sets csrftoken cookie
+GET  /api/auth/config/      → {google_client_id, dev_login_enabled, no_login, user|null}; sets csrftoken cookie
      (frontend renders Google button with the client id from here — no build-time config)
 Google Identity Services popup → ID token (JWT "credential")
 POST /api/auth/google/ {credential}   (X-CSRFToken header)
@@ -78,6 +78,12 @@ POST /api/auth/logout/      → session flushed; frontend re-fetches config for 
 
 `POST /api/auth/dev-login/ {email, name?}` logs in by e-mail only; it returns 404 unless `DEV_LOGIN_ENABLED=1`.
 It exists for local work without a Google client and for the e2e suite.
+
+**No-login mode** (`DEV_NO_LOGIN=1`, used by `make dev`): `accounts.middleware.DevNoLoginMiddleware` signs every anonymous
+request (except `/admin/`) in as one local account (`DEV_NO_LOGIN_EMAIL`, default `developer@localhost`) with a real Django
+session, so CSRF and owner scoping behave exactly as in production. When the flag is off, the middleware raises
+`MiddlewareNotUsed` and Django drops it at startup. `/api/auth/config/` reports `no_login: true`; the frontend then never
+shows the login page, hides "Sign out" and shows a "Developer mode" badge.
 
 ## Frontend
 
