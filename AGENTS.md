@@ -80,7 +80,7 @@ npm --prefix frontend test -- -t "replays"    # filter by test name
 
 Issues labelled `agent-ready` are prepared by the agents of
 [software-factory-poc](https://github.com/binary-bulls-org/software-factory-poc) (`.github/workflows/on_issue_labeled.yml`):
-the planner posts the issue comment `## Implementation plan`, then the test writer commits tests on the branch
+the implementation planner posts the issue comment `## Implementation plan`, then the test writer commits tests on the branch
 `agent/issue-<n>`, lists them in the comment `## Tests written` and labels the issue `implementer-ready`.
 
 - Their system prompt tells them to commit and push their own branch; that is the "asked" of rule 7. Their commits are

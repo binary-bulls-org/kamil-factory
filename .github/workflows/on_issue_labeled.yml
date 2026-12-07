@@ -2,9 +2,9 @@ name: on_issue_labeled
 
 # A maintainer adds the "agent-ready" label: the agents of binary-bulls-org/software-factory-poc
 # prepare the issue for implementation.
-#   planner     -> "## Implementation plan" comment (or questions and the "needs-info" label)
-#   test writer -> tests pushed to agent/issue-<n>, "## Tests written" comment,
-#                  "implementer-ready" label
+#   implementation planner -> "## Implementation plan" comment (or questions and the "needs-info" label)
+#   test writer            -> tests pushed to agent/issue-<n>, "## Tests written" comment,
+#                             "implementer-ready" label
 # Only people with triage or write access can add labels, so strangers cannot start it.
 on:
   issues:
