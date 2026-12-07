@@ -1,4 +1,4 @@
-# Czarka · 茶碗
+# Dziennik Herbat
 
 **Dziennik parzenia herbaty.** Zapisujesz parametry każdego parzenia, odmierzasz kolejne zaparzenia timerem z gongiem,
 oceniasz je w skali 1–10 i jednym kliknięciem odtwarzasz parzenia, które smakowały najlepiej.
