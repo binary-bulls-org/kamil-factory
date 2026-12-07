@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+backend/data/
+backend/staticfiles/
+
+# Node
+node_modules/
+frontend/dist/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/.data/
+
+# Env & editors
+.env
+.idea/
+.vscode/
+.DS_Store

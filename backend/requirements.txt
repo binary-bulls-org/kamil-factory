@@ -1,0 +1,6 @@
+Django~=5.2.0
+djangorestframework~=3.16.0
+google-auth~=2.36
+requests~=2.32
+gunicorn~=23.0
+whitenoise~=6.8
