@@ -76,6 +76,19 @@ npm --prefix frontend test -- -t "replays"    # filter by test name
 7. **Commits:** short imperative subject, body explaining what and why. **Do not add `Co-Authored-By` or any AI
    attribution trailers** — commits are authored by the repository owner. Commit/push only when asked.
 
+## Factory agents (GitHub Actions)
+
+Issues labelled `agent-ready` are prepared by the agents of
+[software-factory-poc](https://github.com/binary-bulls-org/software-factory-poc) (`.github/workflows/on_issue_labeled.yml`):
+the planner posts the issue comment `## Implementation plan`, then the test writer commits tests on the branch
+`agent/issue-<n>`, lists them in the comment `## Tests written` and labels the issue `implementer-ready`.
+
+- Their system prompt tells them to commit and push their own branch; that is the "asked" of rule 7. Their commits are
+  made as `github-actions[bot]`. The test writer changes only `tests/`.
+- In the agent container `python3` may be missing: create the venv with `uv venv .venv --python 3.13` and
+  `uv pip install --python .venv/bin/python -r backend/requirements-dev.txt`, then `npm --prefix frontend install`.
+  Skip `make test-e2e` there (no browser).
+
 ## Definition of done
 
 - [ ] Behaviour works in both PL and EN, light and dark theme, and at 390 px width.
