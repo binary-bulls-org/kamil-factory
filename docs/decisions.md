@@ -45,7 +45,7 @@ This keeps the database free of half-finished rows and works offline-ish during 
 
 ## 9. Own i18n instead of a library
 
-Two languages and a few hundred strings: a 60-line provider with `Intl.PluralRules` covers interpolation and Polish plurals.
+Two languages and a few hundred strings: a ~70-line provider with `Intl.PluralRules` covers interpolation and Polish plurals.
 A test guarantees both dictionaries stay in sync.
 
 ## 10. Plain CSS with tokens, no UI kit
