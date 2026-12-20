@@ -91,7 +91,9 @@ to a reviewed pull request; people approve each step with a label (workflows in 
   commits and pushes their changes (as `github-actions[bot]`) and opens the pull request; that is the "asked" of rule 7.
   It publishes the test writer's changes only when they are all in `tests/`.
 - In the agent container `python3` may be missing: create the venv with `uv venv .venv --python 3.13` and
-  `uv pip install --python .venv/bin/python -r backend/requirements-dev.txt`, then `npm --prefix frontend install`.
+  `uv pip install --python .venv/bin/python -r backend/requirements-dev.txt`, then `npm --prefix frontend ci`.
+  Use `ci`, not `install`: `npm install` rewrites `frontend/package-lock.json`, and the workflow refuses to
+  publish a change outside `tests/` (test writer) or one that touches files unrelated to the issue.
   Skip `make test-e2e` there (no browser).
 
 ## Definition of done
