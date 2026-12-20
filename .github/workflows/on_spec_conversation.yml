@@ -1,0 +1,105 @@
+name: on_spec_conversation
+
+# Step 0 of the factory: the spec planner agent talks an idea through with a person in an issue.
+#   - the `spec` label is added to an issue  -> the spec planner posts its first reply
+#   - a person comments on an issue labelled `spec` -> the spec planner answers
+# Only comments from people with write access count, and never the spec planner's own comments.
+# The issue form adds the `spec` label for anyone who opens an issue, so the first reply is only posted when the
+# issue was opened by someone with write access. For an issue opened by anyone else, a person with write access
+# starts the conversation by commenting on it, once the issue has the `spec` label.
+# When the spec planner posts the final specification, it hands the issue over: this workflow copies the
+# specification into the issue description, adds the `plan-ready` label, removes the `spec` label and starts the
+# implementation planner. The conversation is then over.
+# To change the specification afterwards, add `spec` again (after removing `plan-ready` if it is still there),
+# wait for the reply and then comment. (Commenting right away would start a second reply.)
+#
+# FACTORY VERSION: see on_issue_labeled.yml (here also the "ref" of the factory checkout in mark_plan_ready).
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+jobs:
+  plan:
+    if: >-
+      (github.event_name == 'issues'
+        && github.event.label.name == 'spec'
+        && !contains(github.event.issue.labels.*.name, 'implementation-ready')
+        && !contains(github.event.issue.labels.*.name, 'plan-ready')
+        && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+      || (github.event_name == 'issue_comment'
+        && !github.event.issue.pull_request
+        && github.event.comment.user.type != 'Bot'
+        && contains(github.event.issue.labels.*.name, 'spec')
+        && !contains(github.event.issue.labels.*.name, 'implementation-ready')
+        && !contains(github.event.issue.labels.*.name, 'plan-ready')
+        && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    # One spec planner run per issue at a time, so replies do not race. On the job (not the
+    # workflow) so unrelated events on the same issue, e.g. other labels, never take its place in the queue.
+    concurrency:
+      group: spec-planner-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      packages: read
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_spec_planner.yml@reduce-agents-privileges
+    with:
+      issue_number: ${{ github.event.issue.number }}
+      factory_ref: reduce-agents-privileges
+    secrets: inherit
+
+  # The spec planner posted the final specification: close the conversation and hand the issue over.
+  # Labels added with GITHUB_TOKEN do not start other workflows, so the implementation planner is called below
+  # instead of from on_issue_plan.yml.
+  mark_plan_ready:
+    needs: plan
+    if: needs.plan.outputs.final_spec == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read  # check out the factory scripts
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - name: Check out the factory (scripts)
+        uses: actions/checkout@v4
+        with:
+          repository: binary-bulls-org/software-factory-poc
+          ref: reduce-agents-privileges
+          path: factory
+          persist-credentials: false
+
+      - name: Make sure the plan-ready label exists
+        run: |
+          gh label create plan-ready --color 0e8a16 \
+            --description "Final spec is ready, next: implementation planning" 2>/dev/null || true
+
+      # The developer agent reads the title and the body, so the specification has to be in the body.
+      # It is taken from the spec planner's result hidden in the factory's own comment, never from text that
+      # anyone could post. A revised specification replaces the earlier one.
+      - name: Copy the final specification into the issue description
+        run: python3 factory/.software_factory/scripts/post.py set-spec-body --issue "$ISSUE"
+
+      - name: Close the conversation
+        run: gh issue edit "$ISSUE" --add-label plan-ready --remove-label spec
+
+      - name: Report failure on the issue
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --body "Could not hand this issue over to implementation planning. Details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  implementation_plan:
+    needs: mark_plan_ready
+    permissions:
+      contents: read
+      issues: write
+      packages: read
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_implementation_planner.yml@reduce-agents-privileges
+    with:
+      issue_number: ${{ github.event.issue.number }}
+      factory_ref: reduce-agents-privileges
+    secrets: inherit
