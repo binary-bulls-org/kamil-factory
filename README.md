@@ -232,7 +232,7 @@ Wszystkie ścieżki pod `/api/` wymagają zalogowania, z wyjątkiem `auth/config
 | GET | `/api/auth/me/` | Bieżący użytkownik |
 | GET, POST | `/api/teas/` | Lista (`?kind=`, `?search=`, `?archived=true\|false\|all`) / nowa herbata |
 | GET, PATCH, DELETE | `/api/teas/<id>/` | Herbata (usunięcie kasuje też jej parzenia) |
-| GET, POST | `/api/sessions/` | Lista parzeń (`?tea=`, `?min_rating=`) / nowe parzenie z zaparzeniami |
+| GET, POST | `/api/sessions/` | Lista parzeń (`?tea=`, `?min_rating=`, `?search=` po nazwie herbaty) / nowe parzenie z zaparzeniami |
 | GET, PATCH, DELETE | `/api/sessions/<id>/` | Parzenie; przesłanie `infusions` zastępuje listę zaparzeń |
 
 Przykład sesji parzenia:

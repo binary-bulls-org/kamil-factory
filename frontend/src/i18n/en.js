@@ -230,6 +230,7 @@ const en = {
     addManual: "Add entry manually",
     allTeas: "All teas",
     anyRating: "Any rating",
+    search: "Search by tea name…",
     minRating: "{value}/10 and up",
     empty: "Your journal is empty. Brew a tea and the session will appear here.",
     emptyFiltered: "No brews match these filters.",

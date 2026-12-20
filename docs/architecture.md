@@ -57,7 +57,7 @@ The frontend mirrors them in `frontend/src/lib/constants.js`.
 - `get_queryset()` always starts from `Model.objects.filter(owner=request.user)`; `perform_create()` sets `owner`.
   Foreign objects therefore 404.
 - `TeaViewSet` annotates `session_count`, `average_rating`, `last_brewed_at`. List filters: `kind`, `search`, `archived` (`false` default, `true`, `all`).
-- `BrewSessionViewSet` prefetches infusions. Filters: `tea`, `min_rating` (invalid integers → 400).
+- `BrewSessionViewSet` prefetches infusions. Filters: `tea`, `min_rating`, `search` (tea name, case-insensitive substring) (invalid integers → 400).
 - **Nested infusions:** `BrewSessionSerializer` accepts `infusions: [{seconds, rating?, note?}]`. On create and on any
   update that includes `infusions`, the list is **replaced wholesale** and positions are renumbered 1..n.
   A PATCH without `infusions` leaves them untouched.

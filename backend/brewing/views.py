@@ -57,7 +57,7 @@ class TeaViewSet(viewsets.ModelViewSet):
 class BrewSessionViewSet(viewsets.ModelViewSet):
     """The signed-in user's brewing journal.
 
-    Filters: ``?tea=<id>``, ``?min_rating=<1-10>``.
+    Filters: ``?tea=<id>``, ``?min_rating=<1-10>``, ``?search=<text>`` (tea name).
     """
 
     serializer_class = BrewSessionSerializer
@@ -74,6 +74,9 @@ class BrewSessionViewSet(viewsets.ModelViewSet):
         min_rating = _int_param(self.request, "min_rating")
         if min_rating is not None:
             qs = qs.filter(rating__gte=min_rating)
+        search = self.request.query_params.get("search", "").strip()
+        if search:
+            qs = qs.filter(tea__name__icontains=search)
         return qs
 
     def perform_create(self, serializer):

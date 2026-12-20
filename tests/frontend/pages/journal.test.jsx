@@ -77,10 +77,11 @@ describe("JournalPage", () => {
     renderPage(<JournalPage />, { route: "/sessions?search=wu" });
     const box = await screen.findByRole("searchbox");
     expect(box).toHaveValue("wu");
-    await waitFor(() => expect(calls.at(-1).url).toBe("/api/sessions/?search=wu"));
+    const lastSessionsUrl = () => calls.filter((c) => c.url.startsWith("/api/sessions/")).at(-1)?.url;
+    await waitFor(() => expect(lastSessionsUrl()).toBe("/api/sessions/?search=wu"));
     await user.clear(box);
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^\/sessions$/));
-    await waitFor(() => expect(calls.at(-1).url).toBe("/api/sessions/"));
+    await waitFor(() => expect(lastSessionsUrl()).toBe("/api/sessions/"));
   });
 });
 
