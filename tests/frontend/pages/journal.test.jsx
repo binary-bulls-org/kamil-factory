@@ -46,6 +46,42 @@ describe("JournalPage", () => {
     expect(calls.at(-1).url).toBe("/api/sessions/?tea=2&min_rating=8");
     expect(await screen.findByText("No brews match these filters.")).toBeInTheDocument();
   });
+
+  it("searches by tea name through the URL", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi({ "GET /api/teas/": TEAS, "GET /api/sessions/": [] });
+    renderPage(<JournalPage />, { route: "/sessions" });
+    const box = await screen.findByRole("searchbox", { name: "Search by tea name…" });
+    expect(box).toHaveAttribute("placeholder", "Search by tea name…");
+    await user.type(box, "oolo");
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/sessions?search=oolo"));
+    await waitFor(() => expect(calls.at(-1).url).toBe("/api/sessions/?search=oolo"));
+    expect(await screen.findByText("No brews match these filters.")).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Tea" }), "2");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Overall rating" }), "8");
+    await waitFor(() => {
+      const url = new URL(calls.at(-1).url, "http://x");
+      expect(Object.fromEntries(url.searchParams)).toEqual({ tea: "2", min_rating: "8", search: "oolo" });
+    });
+    expect(screen.getByTestId("location")).toHaveTextContent("search=oolo");
+
+    await user.clear(screen.getByRole("searchbox"));
+    await waitFor(() => expect(screen.getByTestId("location")).not.toHaveTextContent("search"));
+    await waitFor(() => expect(calls.at(-1).url).toBe("/api/sessions/?tea=2&min_rating=8"));
+  });
+
+  it("clears the search and requests all brews", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi({ "GET /api/teas/": TEAS, "GET /api/sessions/": [makeSession()] });
+    renderPage(<JournalPage />, { route: "/sessions?search=wu" });
+    const box = await screen.findByRole("searchbox");
+    expect(box).toHaveValue("wu");
+    await waitFor(() => expect(calls.at(-1).url).toBe("/api/sessions/?search=wu"));
+    await user.clear(box);
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^\/sessions$/));
+    await waitFor(() => expect(calls.at(-1).url).toBe("/api/sessions/"));
+  });
 });
 
 describe("SessionPage", () => {

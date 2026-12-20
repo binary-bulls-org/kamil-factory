@@ -143,6 +143,45 @@ def test_filters(client, make_session, make_tea):
     assert client.get(LIST, {"tea": "abc"}).status_code == 400
 
 
+def _ids(client, **params):
+    return {s["id"] for s in client.get(LIST, params).json()}
+
+
+def test_search_by_tea_name(client, make_session, make_tea):
+    oolong = make_session(tea_obj=make_tea(name="Milky Oolong"))
+    sencha = make_session(tea_obj=make_tea(name="Sencha"))
+    assert _ids(client, search="oolo") == {oolong.pk}
+    assert _ids(client, search="OOLO") == {oolong.pk}
+    assert _ids(client, search="  oolo  ") == {oolong.pk}
+    assert _ids(client, search="") == {oolong.pk, sencha.pk}
+    assert _ids(client, search="   ") == {oolong.pk, sencha.pk}
+
+
+def test_search_ignores_notes_origin_vendor(client, make_session, make_tea):
+    by_notes = make_session(tea_obj=make_tea(name="Sencha"), notes="tastes like oolong")
+    by_origin = make_session(tea_obj=make_tea(name="Gyokuro", origin="oolong land"))
+    by_vendor = make_session(tea_obj=make_tea(name="Matcha", vendor="oolong shop"))
+    match = make_session(tea_obj=make_tea(name="Oolong Classic"))
+    assert _ids(client, search="oolong") == {match.pk}
+    assert not {by_notes.pk, by_origin.pk, by_vendor.pk} & _ids(client, search="oolong")
+
+
+def test_search_combines_with_filters(client, make_session, make_tea):
+    oolong = make_tea(name="Milky Oolong")
+    other = make_tea(name="Sencha")
+    make_session(tea_obj=oolong, rating=4)
+    high = make_session(tea_obj=oolong, rating=9)
+    make_session(tea_obj=other, rating=9)
+    assert _ids(client, search="oolo", min_rating=5) == {high.pk}
+    assert _ids(client, search="oolo", tea=other.pk) == set()
+
+
+def test_search_only_own_sessions(client, make_session, make_tea, other_user):
+    make_session(owner=other_user, tea_obj=make_tea(owner=other_user, name="Milky Oolong"))
+    mine = make_session(tea_obj=make_tea(name="Oolong Mine"))
+    assert _ids(client, search="oolo") == {mine.pk}
+
+
 def test_ordered_newest_first(client, make_session):
     now = timezone.now()
     old = make_session(brewed_at=now - timedelta(days=2))
