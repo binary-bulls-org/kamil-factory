@@ -6,10 +6,6 @@ name: on_issue_labeled
 #   developer   -> the change on agent/issue-<n>, a draft pull request, which the reviewer agent reviews
 # When the test writer stops, the developer does not start.
 # Only people with triage or write access can add labels, so strangers cannot start it.
-#
-# FACTORY VERSION: the factory's workflows and scripts are taken from the branch reduce-agents-privileges
-# (its pull request is not merged yet). After the merge, replace "@reduce-agents-privileges" with "@main"
-# and remove the "factory_ref" lines, in every on_*.yml workflow of this repository.
 on:
   issues:
     types: [labeled]
@@ -21,11 +17,10 @@ jobs:
       contents: write
       issues: write
       packages: read
-    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_test_writer.yml@reduce-agents-privileges
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_test_writer.yml@main
     with:
       issue_number: ${{ github.event.issue.number }}
       test_paths: tests/  # AGENTS.md: all tests live in tests/
-      factory_ref: reduce-agents-privileges
     secrets: inherit
 
   develop:
@@ -36,8 +31,7 @@ jobs:
       issues: write
       pull-requests: write
       packages: read
-    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_developer.yml@reduce-agents-privileges
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_developer.yml@main
     with:
       issue_number: ${{ github.event.issue.number }}
-      factory_ref: reduce-agents-privileges
     secrets: inherit

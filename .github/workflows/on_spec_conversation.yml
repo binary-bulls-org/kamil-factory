@@ -12,8 +12,6 @@ name: on_spec_conversation
 # implementation planner. The conversation is then over.
 # To change the specification afterwards, add `spec` again (after removing `plan-ready` if it is still there),
 # wait for the reply and then comment. (Commenting right away would start a second reply.)
-#
-# FACTORY VERSION: see on_issue_labeled.yml (here also the "ref" of the factory checkout in mark_plan_ready).
 on:
   issues:
     types: [labeled]
@@ -44,10 +42,9 @@ jobs:
       contents: read
       issues: write
       packages: read
-    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_spec_planner.yml@reduce-agents-privileges
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_spec_planner.yml@main
     with:
       issue_number: ${{ github.event.issue.number }}
-      factory_ref: reduce-agents-privileges
     secrets: inherit
 
   # The spec planner posted the final specification: close the conversation and hand the issue over.
@@ -69,7 +66,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: binary-bulls-org/software-factory-poc
-          ref: reduce-agents-privileges
           path: factory
           persist-credentials: false
 
@@ -98,8 +94,7 @@ jobs:
       contents: read
       issues: write
       packages: read
-    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_implementation_planner.yml@reduce-agents-privileges
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_implementation_planner.yml@main
     with:
       issue_number: ${{ github.event.issue.number }}
-      factory_ref: reduce-agents-privileges
     secrets: inherit
