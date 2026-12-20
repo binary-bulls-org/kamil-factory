@@ -1,0 +1,21 @@
+name: on_pr_labeled
+
+# A person adds the "ready-for-review" label to a pull request: the reviewer agent reviews it.
+# (Drafts opened by the developer agent are reviewed from the developer's workflow instead, because labels
+# added with GITHUB_TOKEN do not start workflows.)
+on:
+  pull_request:
+    types: [labeled]
+
+jobs:
+  review:
+    if: github.event.label.name == 'ready-for-review'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+      packages: read
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_reviewer.yml@main
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+    secrets: inherit

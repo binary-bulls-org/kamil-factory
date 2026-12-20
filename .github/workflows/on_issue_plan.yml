@@ -1,0 +1,20 @@
+name: on_issue_plan
+
+# A person adds the "plan-ready" label: the implementation planner agent writes a plan for the issue. Used to
+# plan again after answering its questions or commenting on a plan. After the spec conversation the planner
+# is started by on_spec_conversation.yml, because labels added with GITHUB_TOKEN do not start workflows.
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  plan:
+    if: github.event.label.name == 'plan-ready'
+    permissions:
+      contents: read
+      issues: write
+      packages: read
+    uses: binary-bulls-org/software-factory-poc/.github/workflows/agent_implementation_planner.yml@main
+    with:
+      issue_number: ${{ github.event.issue.number }}
+    secrets: inherit
