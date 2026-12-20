@@ -78,13 +78,18 @@ npm --prefix frontend test -- -t "replays"    # filter by test name
 
 ## Factory agents (GitHub Actions)
 
-Issues labelled `agent-ready` are prepared by the agents of
-[software-factory-poc](https://github.com/binary-bulls-org/software-factory-poc) (`.github/workflows/on_issue_labeled.yml`):
-the implementation planner posts the issue comment `## Implementation plan`, then the test writer commits tests on the branch
-`agent/issue-<n>`, lists them in the comment `## Tests written` and labels the issue `implementer-ready`.
+The agents of [software-factory-poc](https://github.com/binary-bulls-org/software-factory-poc) take an issue from an idea
+to a reviewed pull request; people approve each step with a label (workflows in `.github/workflows/on_*.yml`):
 
-- Their system prompt tells them to commit and push their own branch; that is the "asked" of rule 7. Their commits are
-  made as `github-actions[bot]`. The test writer changes only `tests/`.
+1. An issue opened with the form gets the `spec` label: the spec planner talks it through in the comments and, when it is
+   complete, writes `## Final spec` into the issue description.
+2. The implementation planner then posts `## Implementation plan` (or questions, with the `needs-info` label).
+3. A maintainer adds `implementation-ready`: the test writer writes tests in `tests/` on the branch `agent/issue-<n>`, the
+   developer implements the issue on that branch, and the reviewer reviews the draft pull request.
+
+- The agents have no GitHub access and the repository's `.git` is read-only for them: they only change files. The workflow
+  commits and pushes their changes (as `github-actions[bot]`) and opens the pull request; that is the "asked" of rule 7.
+  It publishes the test writer's changes only when they are all in `tests/`.
 - In the agent container `python3` may be missing: create the venv with `uv venv .venv --python 3.13` and
   `uv pip install --python .venv/bin/python -r backend/requirements-dev.txt`, then `npm --prefix frontend install`.
   Skip `make test-e2e` there (no browser).
