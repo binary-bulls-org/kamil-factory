@@ -1,7 +1,11 @@
 from django.db.models import Avg, Count, Max, Prefetch, Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 
+from .exports import build_sessions_csv
 from .models import BrewSession, Infusion, Tea, TeaKind
 from .serializers import BrewSessionSerializer, TeaSerializer
 
@@ -78,3 +82,20 @@ class BrewSessionViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    @action(detail=False, methods=["get"], url_path="export")
+    def export(self, request):
+        """CSV of the user's brews; ``?tea=<id>`` limits it to one of their teas."""
+        qs = (
+            BrewSession.objects.filter(owner=request.user)
+            .select_related("tea")
+            .prefetch_related(Prefetch("infusions", queryset=Infusion.objects.order_by("position")))
+            .order_by("-brewed_at", "-id")
+        )
+        tea = _int_param(request, "tea")
+        if tea is not None:
+            get_object_or_404(Tea, owner=request.user, pk=tea)
+            qs = qs.filter(tea_id=tea)
+        response = HttpResponse("﻿" + build_sessions_csv(qs), content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="czarka-brews.csv"'
+        return response

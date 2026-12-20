@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "@/api/client";
+import ExportPanel from "@/components/ExportPanel";
 import PageHeader from "@/components/PageHeader";
 import SessionRow from "@/components/SessionRow";
 import { EmptyState, ErrorState, Loading } from "@/components/States";
@@ -74,6 +75,8 @@ export default function JournalPage() {
           ))}
         </select>
       </div>
+
+      <ExportPanel teas={teasState.data ?? []} />
 
       {loading && !sessions ? (
         <Loading />
