@@ -230,6 +230,7 @@ const pl = {
     addManual: "Dodaj wpis ręcznie",
     allTeas: "Wszystkie herbaty",
     anyRating: "Każda ocena",
+    search: "Szukaj po nazwie herbaty…",
     minRating: "od {value}/10",
     empty: "Dziennik jest pusty. Zaparz herbatę, a sesja pojawi się tutaj.",
     emptyFiltered: "Brak parzeń dla wybranych filtrów.",

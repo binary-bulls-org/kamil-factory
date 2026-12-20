@@ -28,11 +28,12 @@ export default function JournalPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tea = searchParams.get("tea") ?? "";
   const minRating = searchParams.get("min_rating") ?? "";
+  const search = searchParams.get("search") ?? "";
 
   const teasState = useAsync(() => api.teas.list({ archived: "all" }), []);
   const { data: sessions, error, loading, reload } = useAsync(
-    () => api.sessions.list({ tea, min_rating: minRating }),
-    [tea, minRating],
+    () => api.sessions.list({ tea, min_rating: minRating, search }),
+    [tea, minRating, search],
   );
   const groups = useMemo(() => groupByMonth(sessions ?? []), [sessions]);
 
@@ -42,7 +43,7 @@ export default function JournalPage() {
     else next.delete(name);
     setSearchParams(next, { replace: true });
   };
-  const filtered = Boolean(tea || minRating);
+  const filtered = Boolean(tea || minRating || search);
 
   return (
     <div>
@@ -57,6 +58,14 @@ export default function JournalPage() {
         }
       />
       <div className="toolbar toolbar--selects">
+        <input
+          type="search"
+          className="toolbar__search"
+          placeholder={t("journal.search")}
+          aria-label={t("journal.search")}
+          value={search}
+          onChange={(e) => setFilter("search", e.target.value)}
+        />
         <select value={tea} onChange={(e) => setFilter("tea", e.target.value)} aria-label={t("fields.tea")}>
           <option value="">{t("journal.allTeas")}</option>
           {(teasState.data ?? []).map((item) => (
