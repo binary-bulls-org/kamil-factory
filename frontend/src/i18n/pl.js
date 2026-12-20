@@ -234,6 +234,15 @@ const pl = {
     empty: "Dziennik jest pusty. Zaparz herbatę, a sesja pojawi się tutaj.",
     emptyFiltered: "Brak parzeń dla wybranych filtrów.",
   },
+  export: {
+    title: "Eksport do CSV",
+    fileName: "Nazwa pliku",
+    fileNameHint: "Chromium pozwala wybrać folder; inne przeglądarki zapiszą plik w folderze pobranych.",
+    tea: "Parzenia herbaty",
+    button: "Eksportuj",
+    exporting: "Eksportowanie…",
+    error: "Nie udało się wyeksportować dziennika. Spróbuj ponownie.",
+  },
   session: {
     newTitle: "Nowy wpis w dzienniku",
     editTitle: "Edytuj parzenie",

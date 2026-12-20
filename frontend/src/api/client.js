@@ -83,6 +83,20 @@ export async function request(path, { method = "GET", body, params } = {}) {
   return data;
 }
 
+async function requestBlob(path, params) {
+  const response = await fetch(`/api${path}${buildQuery(params)}`, { credentials: "same-origin" });
+  if (!response.ok) {
+    let data = null;
+    try {
+      data = JSON.parse(await response.text());
+    } catch {
+      data = null;
+    }
+    throw new ApiError(response.status, data);
+  }
+  return response.blob();
+}
+
 export const api = {
   auth: {
     config: () => request("/auth/config/"),
@@ -99,6 +113,7 @@ export const api = {
   },
   sessions: {
     list: (params) => request("/sessions/", { params }),
+    exportCsv: (params) => requestBlob("/sessions/export/", params),
     get: (id) => request(`/sessions/${id}/`),
     create: (data) => request("/sessions/", { method: "POST", body: data }),
     update: (id, data) => request(`/sessions/${id}/`, { method: "PATCH", body: data }),

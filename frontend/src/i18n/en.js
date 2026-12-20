@@ -234,6 +234,15 @@ const en = {
     empty: "Your journal is empty. Brew a tea and the session will appear here.",
     emptyFiltered: "No brews match these filters.",
   },
+  export: {
+    title: "Export to CSV",
+    fileName: "File name",
+    fileNameHint: "Chromium lets you pick the folder; other browsers use your downloads folder.",
+    tea: "Brews of",
+    button: "Export",
+    exporting: "Exporting…",
+    error: "Could not export the journal. Please try again.",
+  },
   session: {
     newTitle: "New journal entry",
     editTitle: "Edit brew",
